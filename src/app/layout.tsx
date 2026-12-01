@@ -42,6 +42,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${inter.variable} dark scroll-smooth`}
     >
       <head>
+        <meta name="vibedprojects-verification" content="61dd2da6c78fb1d37ccc53c95d6d9aaf" />
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
