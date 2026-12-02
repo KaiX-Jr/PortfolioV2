@@ -57,6 +57,7 @@ My work focuses on crafting bespoke, ultra-responsive digital interfaces that co
 
 | Project | Category | Tech Stack | Links | Description |
 | :--- | :--- | :--- | :--- | :--- |
+| **Verselyr** | Open-Source Linux App | Rust, GTK 4, OpenGL, MPRIS | [Website](https://kaix-jr.github.io/verselyr/) • [GitHub](https://github.com/KaiX-Jr/verselyr) | Native Linux visualizer with word-synced lyrics and audio-reactive effects. |
 | **Scholar OS** | Academic OS & Vision AI | Next.js 16, React 19, Gemini 2.5 Flash, TypeScript, Tailwind | [Live Demo](https://scholardashboard.vercel.app/) • [GitHub](https://github.com/KaiX-Jr/scholar-os) | Cognitive academic operating system that digitizes classroom blackboards into structured study notes, simulates attendance thresholds, and runs daily AI quizzes. |
 | **Dynovision** | Vision & Gesture AI | React 19, MobileNetV2, MediaPipe, HTML5 Canvas, Netlify | [Live Demo](https://dynovision.netlify.app/) • [GitHub](https://github.com/KaiX-Jr) | Real-time in-browser computer vision engine for body, hand, and facial affective emotion detection with interactive HUD telemetry panels. |
 | **LogiSimulate** | Digital Logic Tooling | Python, C, Logisim, Logic Gates | [GitHub](https://github.com/KaiX-Jr) | Digital logic circuit simulator for analyzing truth tables, boolean gate propagation delays, and Karnaugh map minimization. |

@@ -17,7 +17,9 @@ interface Project {
   details: string;
   tags: string[];
   image: string;
+  imageAlt?: string;
   liveUrl: string;
+  liveLabel?: string;
   githubUrl: string;
   colSpan: string;
   accent: string;
@@ -49,6 +51,24 @@ export default function Projects() {
   }, [selectedProject]);
 
   const projects: Project[] = [
+    {
+      id: "verselyr",
+      title: "Verselyr",
+      category: "Open-Source Linux App",
+      description:
+        "A native Linux app for word-synced lyrics and audio-reactive visuals.",
+      details:
+        "Verselyr follows Spotify, YouTube Music, MPD, and other MPRIS-compatible players. It syncs lyrics word by word when timing data is available, uses album artwork to color the scene, and renders audio-reactive effects with OpenGL. The desktop app is built in Rust with GTK 4.",
+      tags: ["Rust", "GTK 4", "OpenGL", "MPRIS"],
+      image: "/images/verselyr.webp",
+      imageAlt: "Verselyr’s Kinetic Poster style highlights the current lyric in pink",
+      liveUrl: "https://kaix-jr.github.io/verselyr/",
+      liveLabel: "Visit Website",
+      githubUrl: "https://github.com/KaiX-Jr/verselyr",
+      colSpan: "md:col-span-12",
+      accent: "#db749e",
+      refraction: "#10b981",
+    },
     {
       id: "dynovision",
       title: "Dynovision",
@@ -138,7 +158,7 @@ export default function Projects() {
           </h2>
         </div>
         <BlurText
-          text="A curated showcase of interactive digital simulators, analytical machine learning models, and modern full-stack web applications."
+          text="From a native Linux lyrics visualizer to full-stack web apps, digital logic simulators, and machine learning projects."
           delay={15}
           animateBy="words"
           className="text-xs sm:text-sm text-theme-secondary max-w-md leading-relaxed"
@@ -163,7 +183,7 @@ export default function Projects() {
             <div className="h-44 sm:h-56 md:h-64 relative overflow-hidden bg-slate-900">
               <img
                 src={project.image}
-                alt={project.title}
+                alt={project.imageAlt ?? project.title}
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 opacity-90 group-hover:opacity-100"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent dark:from-[#08080c] dark:via-[#08080c]/40 dark:to-transparent" />
@@ -260,7 +280,7 @@ export default function Projects() {
                     className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl sm:rounded-full bg-gradient-to-r from-emerald-500 via-teal-600 to-indigo-600 text-white font-semibold text-xs uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all shadow-lg min-h-[44px]"
                   >
                     <Globe size={15} />
-                    <span>View Live Demo</span>
+                    <span>{selectedProject.liveLabel ?? "View Live Demo"}</span>
                   </a>
                   {selectedProject.githubUrl && (
                     <a
