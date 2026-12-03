@@ -35,7 +35,7 @@ The site uses the Next.js App Router, React, TypeScript and the existing Vercel 
 | Layout and interaction styles | `src/styles/{base,hero,sections,motion}.css` |
 | Project artwork, résumé PDF and social preview | `public/` |
 
-The homepage is statically rendered. Navigation, signal controls, dialogs, clipboard feedback and the form are small client components. The hero is a server-rendered SVG projection of a torus knot; CSS shifts its layers, so the still version retains the full composition. Pointer and touch interactions are scoped to the illustration. The range input works with arrow keys, and optional sound uses a gesture-unlocked, lazy-loaded Web Audio synthesizer.
+The homepage is statically rendered. Navigation, signal controls, dialogs, clipboard feedback and the form are small client components. The hero is a server-rendered isometric SVG drawing of an exploded circuit board, printed in two CSS-controlled ink passes. The pointer and touch loupe magnifies both passes; a keyboard-operated button opens it at a fixed point. The range input works with arrow keys, and optional sound uses a gesture-unlocked, lazy-loaded Web Audio synthesizer.
 
 ## Content and integrations
 
@@ -47,6 +47,6 @@ The homepage is statically rendered. Navigation, signal controls, dialogs, clipb
 
 ## Redesign notes
 
-PRESSWORK informed the editorial grid, oversized headlines, offset layers and process illustrations. This portfolio uses its own obsidian and emerald palette, developer-focused copy and a project gallery built from existing artwork. The previous overlapping animation systems, page-wide cursor and glass-card treatments were removed from the runtime; viewport-aware CSS and native controls are now the interaction foundation.
+PRESSWORK informed the overlapping proof layout, visible halftone texture, misregistration, loupe and strong section changes. Georgia italic is used sparingly as an ink-like contrast to the Geist display face without adding a font download. The default paper theme and optional obsidian theme use the same emerald and indigo inks. The project gallery keeps the original artwork, presented as numbered proofs.
 
 The Next.js 16 and matching ESLint configuration were updated together to address advisories in the old version. The application, package manager, deployment configuration, section fragments and public asset paths are preserved.

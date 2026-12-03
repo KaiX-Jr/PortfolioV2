@@ -46,7 +46,7 @@ export function PortfolioHeader() {
     const root = document.documentElement;
     const theme = root.dataset.theme === "light" ? "dark" : "light";
     root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.body).backgroundColor);
     try {
       localStorage.setItem("portfolio_theme", theme);
     } catch {

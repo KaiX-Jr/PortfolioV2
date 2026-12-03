@@ -1,34 +1,71 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
-import { name, siteUrl } from "@/lib/portfolio";
+import { Bricolage_Grotesque, Fraunces, Space_Mono } from "next/font/google";
+import { PORTFOLIO_BRAND } from "@/lib/presswork";
 import "./globals.css";
 
-const geist = Geist({ variable: "--geist", subsets: ["latin"], display: "swap" });
-const inter = Inter({ variable: "--inter", subsets: ["latin"], display: "swap", preload: false });
-const mono = Geist_Mono({ variable: "--geist-mono", subsets: ["latin"], display: "swap", preload: false });
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  display: "swap",
+});
 
-const title = "Swapnoneel Mondal — Software Engineering & Creative Development";
-const description = "Portfolio of Swapnoneel Mondal, a computer science student and creative developer building interactive websites, AI tools and open-source software.";
-const socialImage = { url: "/social-preview.webp", width: 1200, height: 630, alt: "Swapnoneel Mondal’s portfolio with a green and indigo signal-field illustration" };
+const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  display: "swap",
+  preload: false,
+});
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  style: ["italic"],
+  weight: ["400", "600", "700"],
+  display: "swap",
+  preload: false,
+});
+
+const socialImage = {
+  url: PORTFOLIO_BRAND.socialImage,
+  width: 1200,
+  height: 630,
+  alt: "Swapnoneel Mondal — Software Engineering & Creative Development portfolio",
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(PORTFOLIO_BRAND.siteUrl),
   alternates: { canonical: "/" },
-  title,
-  description,
-  authors: [{ name, url: siteUrl }],
+  title: PORTFOLIO_BRAND.title,
+  description: PORTFOLIO_BRAND.description,
+  authors: [{ name: PORTFOLIO_BRAND.name, url: PORTFOLIO_BRAND.siteUrl }],
   keywords: [
-    name, "KaiX-Jr", "Software Engineering Portfolio", "Creative Developer", "Frontend Engineering",
-    "IEM Kolkata", "Next.js Developer", "Open Source", "Verselyr", "Computer Vision", "Interactive Web Development",
+    PORTFOLIO_BRAND.name,
+    PORTFOLIO_BRAND.handle,
+    "Software Engineering Portfolio",
+    "Creative Developer",
+    "Frontend Engineering",
+    "IEM Kolkata",
+    "Next.js Developer",
+    "Open Source",
+    "Verselyr",
+    "Computer Vision",
+    "Interactive Web Development",
   ],
   openGraph: {
-    title,
-    description,
+    title: PORTFOLIO_BRAND.title,
+    description: PORTFOLIO_BRAND.description,
     type: "website",
     url: "/",
     images: [socialImage],
   },
-  twitter: { card: "summary_large_image", title, description, images: [socialImage] },
+  twitter: {
+    card: "summary_large_image",
+    title: PORTFOLIO_BRAND.title,
+    description: PORTFOLIO_BRAND.description,
+    images: [socialImage],
+  },
   other: {
     "vibedprojects-verification": "61dd2da6c78fb1d37ccc53c95d6d9aaf",
     "page-type": "software",
@@ -36,15 +73,17 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#08080c" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#EFE6D6",
+};
 
-const setSavedTheme = `
+const initThemeScript = `
   try {
-    if (localStorage.getItem("portfolio_theme") === "light") {
-      document.documentElement.dataset.theme = "light";
-      document.addEventListener("DOMContentLoaded", () => {
-        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
-      }, { once: true });
+    if (localStorage.getItem("presswork_theme") === "dark") {
+      document.documentElement.dataset.theme = "dark";
     }
   } catch {}
 `;
@@ -58,12 +97,16 @@ export default function RootLayout({
     <html
       lang="en"
       data-type="software"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
-      className={`${geist.variable} ${inter.variable} ${mono.variable}`}
+      className={`${bricolage.variable} ${spaceMono.variable} ${fraunces.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: setSavedTheme }} />
+        <link
+          rel="icon"
+          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23EFE6D6'/%3E%3Ccircle cx='12' cy='16' r='8' fill='%232B2F8F'/%3E%3Ccircle cx='20' cy='16' r='8' fill='%23FF5A36' fill-opacity='.85'/%3E%3C/svg%3E"
+        />
+        <script dangerouslySetInnerHTML={{ __html: initThemeScript }} />
       </head>
       <body>{children}</body>
     </html>

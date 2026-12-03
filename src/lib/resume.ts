@@ -6,7 +6,7 @@ export const resumeContact = "West Bengal, India | swapnoneelmondal@gmail.com | 
 export const resumeSections = [
   {
     title: "Professional summary",
-    text: "Computer Science student at Institute of Engineering & Management (IEM), Kolkata, focusing on modern component-driven frontend architecture, cognitive AI integrations, digital systems, and full-stack web platforms. Experienced in high-velocity prototyping (“vibe coding”), combining core algorithmic foundations with LLMs (Gemini, Claude), Web Audio API synthesizers, and real-time computer vision models to engineer ultra-responsive, accessible digital applications.",
+    text: "Computer Science student at Institute of Engineering & Management (IEM), Kolkata, focusing on modern component-driven frontend architecture, cognitive AI integrations, digital systems, and full-stack web platforms. Experienced in high-velocity prototyping (“vibe coding”), combining core algorithmic foundations with LLMs (Gemini, Claude), Web Audio API synthesizers, Rust/GTK 4 Linux software, and real-time computer vision models to engineer ultra-responsive, accessible digital applications.",
   },
   {
     title: "Education",
@@ -16,7 +16,12 @@ export const resumeSections = [
   },
   {
     title: "Featured projects",
-    text: `Scholar OS — Cognitive Academic OS & Vision Analyzer [Next.js 16, React 19, Gemini 2.5 Flash, TypeScript, Tailwind CSS] | 2025–2026
+    text: `Verselyr — Word-Synced Lyrics & Audio-Reactive Linux App [Rust, GTK 4, OpenGL, MPRIS] | Nov 2026
+Website: kaix-jr.github.io/verselyr • Repository: github.com/KaiX-Jr/verselyr
+• Built a native Linux application adding word-synced lyrics and audio-reactive visuals to MPRIS-compatible music players.
+• Engineered a GTK 4 interface with OpenGL visual effects and a drift-corrected clock when players report stale timestamps.
+
+Scholar OS — Cognitive Academic OS & Vision Analyzer [Next.js 16, React 19, Gemini 2.5 Flash, TypeScript, Tailwind CSS] | 2025–2026
 Live Demo: scholardashboard.vercel.app • Repository: github.com/KaiX-Jr/scholar-os
 • Architected an AI-native academic operating system that converts blackboard/whiteboard photos into organized markdown notes, summaries, and key formula sheets via Gemini multimodal vision.
 • Implemented attendance threshold forecast simulations, subject analytics tracker, and daily automated AI quiz generation with real-time scoring.
@@ -36,7 +41,7 @@ DataPredict ML — Predictive Modeling & Matrix Analytics [Python, MATLAB, NumPy
   {
     title: "Experience & technical endeavors",
     text: `Vibe Coder & AI-Assisted Full-Stack Developer — Independent & Open Source Projects | 2026–Present
-• Leveraging state-of-the-art LLMs and agentic workflows to rapidly architect, prototype, and ship full-stack web applications with high test coverage and component modularity.
+• Leveraging state-of-the-art LLMs and agentic workflows to rapidly architect, prototype, and ship full-stack and native Linux applications with high test coverage and modularity.
 • Synthesized Web Audio API spatial synthesizers, spring physics animations (Framer Motion), and responsive Bento grid interfaces with zero-runtime CSS variables.
 
 Independent Web Creator & Frontend Developer — Self-Directed Engineering | 2024–Present
@@ -44,9 +49,9 @@ Independent Web Creator & Frontend Developer — Self-Directed Engineering | 202
   },
   {
     title: "Technical skills",
-    text: `Programming Languages: JavaScript (ES6+), TypeScript, Python, C, MATLAB, HTML5, CSS3/PostCSS
+    text: `Programming Languages: JavaScript (ES6+), TypeScript, Python, Rust, C, MATLAB, HTML5, CSS3/PostCSS
 Web & Frameworks: React 19, Next.js 16 (App Router), Tailwind CSS v4, Framer Motion, Anime.js, Web Audio API
 AI & Computer Vision: Google Gemini 2.5 Flash API, Prompt Engineering, MobileNetV2, MediaPipe, LLM Integration
-Tools & Environments: Git, GitHub, Turbopack, Logisim, Netlify, Vercel, VS Code, Windows/PowerShell`,
+Systems & Tools: GTK 4, OpenGL, MPRIS, Git, GitHub, Turbopack, Logisim, Netlify, Vercel, VS Code`,
   },
 ];
