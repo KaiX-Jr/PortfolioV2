@@ -1,0 +1,83 @@
+.hero { padding-top: var(--space-3); }
+.hero-margin, .hero-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--muted);
+}
+.hero-margin > :first-child { color: var(--accent); }
+.hero-margin > :last-child { display: flex; align-items: center; gap: .6em; }
+.hero-margin i { width: .42rem; height: .42rem; background: var(--accent); border-radius: 50%; }
+.hero-layout { align-items: center; padding-block: clamp(2.5rem, 5vw, 5.2rem) var(--space-4); }
+.hero-copy { grid-column: 1 / 7; position: relative; z-index: 1; }
+.hero h1 {
+  font-size: var(--title-size);
+  font-weight: 675;
+  line-height: .91;
+  letter-spacing: -.073em;
+  text-wrap: initial;
+}
+.hero-statement { margin-block: var(--space-3) var(--space-1); color: var(--fg); font: 560 clamp(1.08rem, 1.68vw, 1.52rem)/1.3 var(--font-display); letter-spacing: -.025em; }
+.hero-intro { max-width: 46ch; color: var(--secondary); }
+.hero .actions { margin-top: var(--space-3); }
+.hero-note { border-bottom: 1px solid var(--rule); }
+.hero-note a { display: inline-flex; min-height: var(--target); align-items: center; gap: var(--space-1); text-decoration: none; }
+.hero-note a:hover { color: var(--accent); }
+
+.signal { grid-column: 7 / -1; min-width: 0; }
+.signal-board {
+  --board: color-mix(in srgb, var(--obsidian) 83%, var(--indigo));
+  --board-rule: color-mix(in srgb, var(--white) 16%, var(--board));
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  border: 1px solid var(--board-rule);
+  border-radius: var(--panel-radius);
+  aspect-ratio: 1.14;
+  background:
+    linear-gradient(var(--board-rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--board-rule) 1px, transparent 1px),
+    var(--board);
+  background-size: 9% 10%;
+  background-position: center;
+  color: var(--white);
+  touch-action: pan-y pinch-zoom;
+}
+.signal-board::before {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, transparent, var(--board) 76%);
+  content: "";
+}
+.signal-board-label, .signal-file { position: absolute; z-index: 1; pointer-events: none; color: var(--dark-secondary); }
+.signal-board-label { inset: .75rem .8rem auto; display: flex; justify-content: space-between; }
+.signal-file { inset: auto auto .75rem .8rem; }
+.signal-file span { color: var(--emerald-light); }
+.signal-art { position: absolute; inset: 0; }
+.signal-scene { display: block; width: 100%; height: 100%; overflow: visible; perspective: 38rem; }
+.signal-grid { color: var(--dark-muted); opacity: .44; stroke-width: .65; }
+.signal-attitude { transform-origin: center; transition: transform 420ms var(--ease); }
+.signal-drift { transform-origin: center; }
+.signal-ink { color: var(--emerald-light); }
+.signal-echo { color: var(--indigo); opacity: .9; transform: translate(var(--separation), calc(-.64 * var(--separation))); }
+.signal-cursor { position: absolute; inset: 0 auto auto 0; z-index: 2; opacity: 0; color: var(--white); pointer-events: none; }
+.signal-cursor svg { display: block; translate: -50% -50%; }
+.signal-controls { display: grid; grid-template-columns: auto minmax(1rem, 1fr) 3ch auto; align-items: center; gap: var(--space-1); border-bottom: 1px solid var(--rule); color: var(--secondary); }
+.signal-controls input { accent-color: var(--accent); cursor: ew-resize; width: 100%; min-width: 0; height: var(--target); margin: 0; }
+.signal figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .2rem var(--space-2); margin-top: var(--space-1); color: var(--muted); font-size: .79rem; }
+
+@media (min-width: 761px) and (max-width: 1050px) {
+  .hero h1 { font-size: 7.2vw; }
+}
+@media (max-width: 760px) {
+  .hero { padding-top: var(--space-2); }
+  .hero-layout { gap: var(--space-3); padding-block: var(--space-3) var(--space-4); }
+  .hero-copy, .signal { grid-column: 1 / -1; }
+  .hero h1 { font-size: clamp(3.05rem, 12vw, 5.75rem); }
+  .hero-intro { font-size: .96rem; }
+  .hero .actions .button { padding-inline: .6rem; gap: .35rem; font-size: .79rem; }
+  .signal-board { aspect-ratio: 1.37; }
+  .hero-note { flex-wrap: wrap; gap: 0 var(--space-2); padding-bottom: var(--space-1); }
+}

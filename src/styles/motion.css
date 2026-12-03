@@ -1,0 +1,53 @@
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1, .hero-statement, .hero-intro, .hero .actions { animation: arrive var(--reveal) var(--ease) both; }
+  .hero-statement { animation-delay: 55ms; }
+  .hero-intro { animation-delay: 110ms; }
+  .hero .actions { animation-delay: 165ms; }
+  .signal { animation: arrive var(--reveal) 75ms var(--ease) both; }
+  .signal-drift { animation: signal-drift 6s ease-in-out infinite; }
+  .signal-echo { animation: signal-echo 5.5s ease-in-out infinite; }
+  .signal-board:is([data-playing="false"], [data-offscreen], [data-hidden]) :is(.signal-drift, .signal-echo) { animation-play-state: paused; }
+  [data-revealed] { animation: arrive var(--reveal) var(--ease); }
+  .portfolio-dialog[open] { animation: dialog-in var(--fast) var(--ease); }
+  .process-diagram[open] .flow { animation: arrive var(--fast) var(--ease); }
+  .project-frame img, .project-screen { transition: transform 450ms var(--ease), opacity 250ms var(--ease); }
+  .project-trigger:focus-visible .project-screen { opacity: .16; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .project-trigger:hover .project-caption { color: var(--accent); }
+    .project-trigger:hover img { transform: scale(1.018); }
+    .project-trigger:hover .project-screen { opacity: .16; }
+  }
+
+  @supports (animation-timeline: scroll(root block)) {
+    .reading-progress {
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: var(--accent);
+      transform-origin: left;
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+  .motion-toggle { visibility: hidden; }
+  .signal-instructions { display: none; }
+  :is(.button, .icon-button):active { transform: none; }
+}
+
+@keyframes arrive { from { opacity: .76; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes signal-drift {
+  0%, 100% { transform: translateY(6px) rotate(-4deg) scale(.98); }
+  50% { transform: translateY(-10px) rotate(4deg) scale(1.026); }
+}
+@keyframes signal-echo {
+  0%, 100% { translate: -3px 3px; }
+  50% { translate: 7px -3px; }
+}
+@keyframes dialog-in { from { opacity: .86; transform: translateY(7px) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes reading-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
