@@ -101,7 +101,7 @@ export function ShopSection({ onPlayClick }: { onPlayClick: () => void }) {
   };
 
   return (
-    <section className="sec shop" id="projects" aria-labelledby="work-title">
+    <section className="sec shop" id="projects" aria-labelledby="work-title" tabIndex={-1}>
       <div className="container">
         <header className="sec-head">
           <span className="chip" data-reveal="">
@@ -147,13 +147,7 @@ export function ShopSection({ onPlayClick }: { onPlayClick: () => void }) {
               <li key={project.id} className={isFeatured ? "project-span-2" : undefined} data-reveal="in">
                 <article className="p-card" id={project.id} data-id={project.id}>
                   <span className="tag">{isFeatured ? "Featured · 01" : `0${projects.indexOf(project) + 1}`}</span>
-                  <button
-                    type="button"
-                    className="art project-shot"
-                    aria-label={`Explore project: ${project.name}`}
-                    aria-haspopup="dialog"
-                    onClick={(e) => openProjectModal(project, e.currentTarget)}
-                  >
+                  <div className="art project-shot">
                     <ProjectVisual
                       project={project}
                       sizes={isFeatured ? "(max-width: 760px) 92vw, 62vw" : "(max-width: 760px) 92vw, 36vw"}
@@ -161,7 +155,14 @@ export function ShopSection({ onPlayClick }: { onPlayClick: () => void }) {
                     <span className="shot-tint" aria-hidden="true" />
                     <span className="loupe" aria-hidden="true" />
                     <span className="ring" aria-hidden="true" />
-                  </button>
+                    <button
+                      type="button"
+                      className="project-shot-trigger"
+                      aria-label={`Explore project: ${project.name}`}
+                      aria-haspopup="dialog"
+                      onClick={(e) => openProjectModal(project, e.currentTarget)}
+                    />
+                  </div>
 
                   <div className="p-body">
                     <div className="p-top">

@@ -19,14 +19,13 @@ export const PORTFOLIO_BRAND = {
   email,
   resumePath,
   siteUrl,
-  title: "Swapnoneel Mondal — Software Engineering & Creative Development",
+  title: `${name} | Developer & Official Portfolio`,
   description:
-    "Portfolio of Swapnoneel Mondal, a CSE (IoT) student at IEM Kolkata exploring Linux systems, applied AI, native Rust software and frontend design.",
+    `${name}’s official portfolio: Linux apps, web interfaces, and applied AI projects from a software developer and CSE (IoT) student at IEM Kolkata.`,
   socialImage: "/social-preview.webp",
 };
 
 export const HERO_MEDIA = {
-  image: "/images/samurai-hero.png",
   paper: "#EFE6D6",
   inkA: "#2B2F8F",
   inkB: "#FF5A36",

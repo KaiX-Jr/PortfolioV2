@@ -113,7 +113,8 @@ em {
   z-index: 250;
   pointer-events: none;
   opacity: 0.3;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .22  0 0 0 0 .12  2.2 0 0 0 -1.02'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  /* Prerendered from the original turbulence filter at each pixel density. */
+  background-image: image-set(url("/images/paper-grain.webp") 1x, url("/images/paper-grain@2x.webp") 2x);
   background-size: 240px 240px;
 }
 

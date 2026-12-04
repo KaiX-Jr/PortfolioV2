@@ -1,9 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import { Download } from "lucide-react";
 import { HERO_MEDIA, PORTFOLIO_BRAND, PORTFOLIO_COPY } from "@/lib/presswork";
-import { RisographStage, type RisographHandle, type RisographMetrics } from "./RisographStage";
+import heroPoster from "../../../public/images/samurai-hero.webp";
+import type { RisographHandle, RisographMetrics } from "./RisographStage";
+
+const RisographStage = dynamic(() => import("./RisographStage").then((module) => module.RisographStage), { ssr: false });
 
 const LOUPE_MODES = ["coarse dot", "line screen", "stochastic grain", "off-register dots"] as const;
 const MAX_DX = 0.035;
@@ -21,8 +26,11 @@ interface PressworkHeroProps {
 
 export function PressworkHero({ theme, onPlayClick, onAnchor }: PressworkHeroProps) {
   const heroRef = useRef<HTMLElement | null>(null);
+  const posterRef = useRef<HTMLImageElement | null>(null);
   const stageRef = useRef<RisographHandle | null>(null);
+  const headlineRef = useRef<HTMLHeadingElement | null>(null);
   const lensTagRef = useRef<HTMLDivElement | null>(null);
+  const lensBounds = useRef({ tagWidth: 150, heroWidth: 0 });
 
   const [dragging, setDragging] = useState(false);
   const [sliderVal, setSliderVal] = useState(0);
@@ -36,44 +44,42 @@ export function PressworkHero({ theme, onPlayClick, onAnchor }: PressworkHeroPro
   const sliderLockUntil = useRef<number>(0);
   const passHideTimer = useRef<number>(0);
   const lastMx = useRef<number>(Number.NaN);
+  const lastMy = useRef<number>(Number.NaN);
+  const lastSlider = useRef(0);
   const lastReg = useRef<string>("");
   const lastLensMode = useRef<string>("");
   const lastLensPos = useRef<{ x: number; y: number }>({ x: -1, y: -1 });
 
-  useEffect(() => {
+  const syncScroll = useCallback(() => {
     const hero = heroRef.current;
-    if (!hero) return;
-    hero.style.setProperty("--poster", `url("${HERO_MEDIA.image}")`);
+    if (!hero || !stageRef.current) return;
+    const prog = Math.max(0, Math.min(1, window.scrollY / Math.max(1, hero.offsetHeight)));
+    stageRef.current.setScroll(prog);
   }, []);
 
   useEffect(() => {
-    const onScroll = () => {
-      const hero = heroRef.current;
-      if (!hero || !stageRef.current) return;
-      const prog = Math.max(0, Math.min(1, window.scrollY / Math.max(1, hero.offsetHeight)));
-      stageRef.current.setScroll(prog);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    return () => window.removeEventListener("scroll", syncScroll);
+  }, [syncScroll]);
+
+  useEffect(() => {
+    const tag = lensTagRef.current;
+    if (!tag) return;
+    const observer = new ResizeObserver(() => {
+      lensBounds.current.tagWidth = tag.offsetWidth || 150;
+    });
+    observer.observe(tag);
+    return () => observer.disconnect();
   }, []);
 
   const handleGeometry = useCallback((g: { imgW: number; imgH: number; left: number; top: number }) => {
     const hero = heroRef.current;
-    if (!hero) return;
-    hero.style.setProperty("--pw", `${g.imgW}px`);
-    hero.style.setProperty("--ph", `${g.imgH}px`);
-    hero.style.setProperty("--pl", `${g.left}px`);
-    hero.style.setProperty("--pt", `${g.top}px`);
-  }, []);
-
-  const handleWebGLUnsupported = useCallback(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
-    hero.style.setProperty("--pw", "cover");
-    hero.style.setProperty("--ph", "auto");
-    hero.style.setProperty("--pl", "right");
-    hero.style.setProperty("--pt", "center");
+    const poster = posterRef.current;
+    if (!hero || !poster) return;
+    lensBounds.current.heroWidth = hero.clientWidth;
+    poster.style.setProperty("--pw", `${g.imgW}px`);
+    poster.style.setProperty("--ph", `${g.imgH}px`);
+    poster.style.setProperty("--poster-transform", `translate(${g.left}px, ${g.top}px)`);
   }, []);
 
   const handlePass = useCallback(() => {
@@ -85,17 +91,6 @@ export function PressworkHero({ theme, onPlayClick, onAnchor }: PressworkHeroPro
   }, []);
 
   const handleFrame = useCallback((m: RisographMetrics) => {
-    const hero = heroRef.current;
-    if (!hero) return;
-
-    const mx = Math.round(m.offX * 330 * 10) / 10;
-    const my = Math.round(-m.offY * 330 * 10) / 10;
-    if (mx !== lastMx.current) {
-      lastMx.current = mx;
-      hero.style.setProperty("--mx", String(mx));
-      hero.style.setProperty("--my", String(my));
-    }
-
     const reg = `x ${formatMm(m.offX)} mm · y ${formatMm(m.offY)} mm`;
     if (reg !== lastReg.current) {
       lastReg.current = reg;
@@ -104,7 +99,10 @@ export function PressworkHero({ theme, onPlayClick, onAnchor }: PressworkHeroPro
 
     if (!dragOrigin.current && performance.now() > sliderLockUntil.current) {
       const nextSlider = Math.round(((m.offX - HERO_MEDIA.restOffset[0]) / MAX_DX) * 100);
-      setSliderVal((prev) => (prev !== nextSlider ? nextSlider : prev));
+      if (nextSlider !== lastSlider.current) {
+        lastSlider.current = nextSlider;
+        setSliderVal(nextSlider);
+      }
     }
 
     const idx = ((Math.round(m.mode) % 4) + 4) % 4;
@@ -116,8 +114,7 @@ export function PressworkHero({ theme, onPlayClick, onAnchor }: PressworkHeroPro
 
     const tag = lensTagRef.current;
     if (tag) {
-      const tagW = tag.offsetWidth || 150;
-      const heroW = hero.clientWidth;
+      const { tagWidth: tagW, heroWidth: heroW } = lensBounds.current;
       let tx = Math.round(m.lensX + m.lensR * 0.7);
       const ty = Math.round(m.lensY + m.lensR * 0.74);
       if (tx + tagW > heroW - 6) {
@@ -128,6 +125,15 @@ export function PressworkHero({ theme, onPlayClick, onAnchor }: PressworkHeroPro
         lastLensPos.current = { x: tx, y: ty };
         tag.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
       }
+    }
+
+    const mx = Math.round(m.offX * 330 * 10) / 10;
+    const my = Math.round(-m.offY * 330 * 10) / 10;
+    if (mx !== lastMx.current || my !== lastMy.current) {
+      lastMx.current = mx;
+      lastMy.current = my;
+      headlineRef.current?.style.setProperty("--mx", String(mx));
+      headlineRef.current?.style.setProperty("--my", String(my));
     }
   }, []);
 
@@ -162,6 +168,7 @@ export function PressworkHero({ theme, onPlayClick, onAnchor }: PressworkHeroPro
 
   const onRangeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = Number(e.target.value);
+    lastSlider.current = val;
     setSliderVal(val);
     const norm = val / 100;
     stageRef.current?.hold(HERO_MEDIA.restOffset[0] + norm * MAX_DX, HERO_MEDIA.restOffset[1] - norm * MAX_DY);
@@ -188,13 +195,15 @@ export function PressworkHero({ theme, onPlayClick, onAnchor }: PressworkHeroPro
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
+      <Image className="hero-poster" ref={posterRef} src={heroPoster} unoptimized loading="eager" fetchPriority="high" alt="" />
       <RisographStage
         ref={stageRef}
+        posterRef={posterRef}
         paperColor={paperHex}
         inkAColor={inkAHex}
         inkBColor={HERO_MEDIA.inkB}
+        onReady={syncScroll}
         onGeometry={handleGeometry}
-        onWebGLUnsupported={handleWebGLUnsupported}
         onPass={handlePass}
         onFrame={handleFrame}
       />
@@ -241,7 +250,7 @@ export function PressworkHero({ theme, onPlayClick, onAnchor }: PressworkHeroPro
             <span>{PORTFOLIO_COPY.hero.eyebrow}</span>
           </span>
 
-          <h1 aria-label={`${PORTFOLIO_COPY.hero.headlineBefore} ${PORTFOLIO_COPY.hero.headlineAccent}`}>
+          <h1 ref={headlineRef} aria-label={`${PORTFOLIO_COPY.hero.headlineBefore} ${PORTFOLIO_COPY.hero.headlineAccent}`}>
             {beforeWords.map((word, idx) => (
               <span key={`b-${idx}`}>
                 <span className="w-mask">

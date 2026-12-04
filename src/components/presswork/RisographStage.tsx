@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useRef, forwardRef } from "react";
+import { useEffect, useImperativeHandle, useRef, forwardRef, type RefObject } from "react";
 import { HERO_MEDIA } from "@/lib/presswork";
+import { createRisographRenderer, type RisographFrame, type RisographWorkerRequest, type RisographWorkerResponse } from "./risograph-renderer";
 
 export interface RisographMetrics {
   offX: number;
@@ -19,11 +20,11 @@ export interface RisographHandle {
 }
 
 interface RisographStageProps {
+  posterRef: RefObject<HTMLImageElement | null>;
   paperColor: string;
   inkAColor: string;
   inkBColor: string;
   onReady?: () => void;
-  onWebGLUnsupported?: () => void;
   onGeometry?: (geom: { imgW: number; imgH: number; left: number; top: number }) => void;
   onPass?: () => void;
   onFrame?: (metrics: RisographMetrics) => void;
@@ -280,10 +281,10 @@ function computeView(width: number, height: number) {
 }
 
 export const RisographStage = forwardRef<RisographHandle, RisographStageProps>(function RisographStage(
-  { paperColor, inkAColor, inkBColor, onReady, onWebGLUnsupported, onGeometry, onPass, onFrame },
+  { posterRef, paperColor, inkAColor, inkBColor, onReady, onGeometry, onPass, onFrame },
   ref,
 ) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const holdRef = useRef<{ x: number; y: number } | null>(null);
   const holdStartRef = useRef(0);
   const scrollRef = useRef(0);
@@ -293,8 +294,8 @@ export const RisographStage = forwardRef<RisographHandle, RisographStageProps>(f
     inkB: hexToVec3(inkBColor),
   });
 
-  const callbacksRef = useRef({ onReady, onWebGLUnsupported, onGeometry, onPass, onFrame });
-  callbacksRef.current = { onReady, onWebGLUnsupported, onGeometry, onPass, onFrame };
+  const callbacksRef = useRef({ onReady, onGeometry, onPass, onFrame });
+  callbacksRef.current = { onReady, onGeometry, onPass, onFrame };
 
   useEffect(() => {
     colorsRef.current = {
@@ -315,61 +316,20 @@ export const RisographStage = forwardRef<RisographHandle, RisographStageProps>(f
   }));
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
+    const host = hostRef.current;
+    const img = posterRef.current;
+    const parent = host?.parentElement;
+    if (!host || !img || !parent) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
-    if (!gl) {
-      canvas.style.display = "none";
-      callbacksRef.current.onWebGLUnsupported?.();
-      return;
-    }
-
-    const compileShader = (type: number, src: string) => {
-      const sh = gl.createShader(type);
-      if (!sh) throw new Error("Shader alloc failed");
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        throw new Error(gl.getShaderInfoLog(sh) || "Shader compile error");
-      }
-      return sh;
-    };
-
-    const program = gl.createProgram();
-    if (!program) return;
-    const vs = compileShader(gl.VERTEX_SHADER, VERT_SRC);
-    const fs = compileShader(gl.FRAGMENT_SHADER, FRAG_SRC);
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    gl.useProgram(program);
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const locP = gl.getAttribLocation(program, "p");
-    gl.enableVertexAttribArray(locP);
-    gl.vertexAttribPointer(locP, 2, gl.FLOAT, false, 0, 0);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-
-    const uniforms: Record<string, WebGLUniformLocation | null> = {};
-    const uLoc = (name: string) => uniforms[name] ?? (uniforms[name] = gl.getUniformLocation(program, name));
-
-    const texA = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, texA);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([234, 229, 220, 255]));
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.uniform1i(uLoc("uA"), 0);
-
-    let imageLoaded = false;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
+    const abort = new AbortController();
+    let canvas = document.createElement("canvas");
+    canvas.className = "stage";
+    host.append(canvas);
+    let worker: Worker | undefined;
+    let renderer: Awaited<ReturnType<typeof createRisographRenderer>>;
+    let workerReady = false;
+    let drawing = false;
+    let readySent = false;
 
     let dpr = 1;
     let maxDpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -388,15 +348,15 @@ export const RisographStage = forwardRef<RisographHandle, RisographStageProps>(f
     let lensR = 0.17;
     const cal = { cx: 0.67, cyUp: 0.52, headH: 0.96 };
 
+    const reportGeometry = () => {
+      if (!geom) return;
+      const { imgW, imgH, left, top } = geom;
+      callbacksRef.current.onGeometry?.({ imgW, imgH, left, top });
+    };
+
     const updateSize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-      const rect = canvas.getBoundingClientRect();
-      const cw = Math.max(2, Math.round(rect.width * dpr));
-      const ch = Math.max(2, Math.round(rect.height * dpr));
-      canvas.width = cw;
-      canvas.height = ch;
-      gl.viewport(0, 0, cw, ch);
-
+      const rect = parent.getBoundingClientRect();
       const w = rect.width || 1;
       const h = rect.height || 1;
       const v = computeView(w, h);
@@ -421,24 +381,12 @@ export const RisographStage = forwardRef<RisographHandle, RisographStageProps>(f
       };
       const rPx = lensR * Math.min(w, h);
       wander = v.wander ?? { x0: rPx, x1: w - rPx, y0: rPx, y1: h - rPx };
-      callbacksRef.current.onGeometry?.({ imgW, imgH, left: geom.left, top: geom.top });
+      if (readySent) reportGeometry();
     };
-
-    img.onload = () => {
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texA);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      imageLoaded = true;
-      updateSize();
-    };
-    img.src = HERO_MEDIA.image;
 
     const ro = new ResizeObserver(updateSize);
-    ro.observe(canvas);
-    updateSize();
+    ro.observe(parent);
 
-    const parent = canvas.parentElement || canvas;
     let lastPtrTs = -1e9;
     let lensX = 0;
     let lensY = 0;
@@ -447,7 +395,7 @@ export const RisographStage = forwardRef<RisographHandle, RisographStageProps>(f
     let lensInit = false;
 
     const onPointerMove = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = parent.getBoundingClientRect();
       ptrX = e.clientX - rect.left;
       ptrY = e.clientY - rect.top;
       if (e.pointerType === "mouse" || e.pointerType === "pen") {
@@ -456,11 +404,12 @@ export const RisographStage = forwardRef<RisographHandle, RisographStageProps>(f
     };
     parent.addEventListener("pointermove", onPointerMove, { passive: true });
 
-    let visible = true;
+    let visible = false;
     const io = new IntersectionObserver((entries) => {
       visible = entries[0]?.isIntersecting ?? true;
+      scheduleFrame();
     });
-    io.observe(canvas);
+    io.observe(parent);
 
     const rest: { x: number; y: number } = { x: HERO_MEDIA.restOffset[0], y: HERO_MEDIA.restOffset[1] };
     const off: { x: number; y: number } = { x: rest.x, y: rest.y };
@@ -482,18 +431,32 @@ export const RisographStage = forwardRef<RisographHandle, RisographStageProps>(f
 
     let rafId = 0;
     let prevTs = performance.now();
-    const startTs = prevTs;
-    let disposed = false;
-    let readySent = false;
+    let startTs = 0;
 
-    const tick = () => {
-      if (disposed) return;
-      rafId = requestAnimationFrame(tick);
+    const scheduleFrame = () => {
+      if (visible && !document.hidden && (workerReady || renderer) && !rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
 
+    const onDrawn = () => {
+      drawing = false;
+      if (!readySent) {
+        readySent = true;
+        reportGeometry();
+        canvas.dataset.ready = "1";
+        callbacksRef.current.onReady?.();
+      }
+    };
+
+    function tick() {
+      rafId = 0;
+      if (!visible || document.hidden || !geom) return;
+      scheduleFrame();
       const now = performance.now();
+      if (!startTs) startTs = now;
       const dt = Math.max(0, Math.min(0.05, (now - prevTs) / 1000));
       prevTs = now;
-      if (!visible || document.hidden) return;
 
       const elapsed = (now - startTs) / 1000;
       const userActive = now - lastPtrTs < 2600;
@@ -604,42 +567,37 @@ export const RisographStage = forwardRef<RisographHandle, RisographStageProps>(f
 
       const inkK = reducedMotion ? 1 : 1 + (0.07 * Math.sin(elapsed * 1.15) - 0.02) * idleWeight;
 
-      if (imageLoaded) {
-        const rect = canvas.getBoundingClientRect();
-        const cw = rect.width || 1;
-        const ch = rect.height || 1;
-
-        gl.uniform2f(uLoc("uRes"), canvas.width, canvas.height);
-        gl.uniform2f(uLoc("uVid"), img.naturalWidth || 1920, img.naturalHeight || 1080);
-        gl.uniform2f(uLoc("uFocus"), focus[0], focus[1]);
-        gl.uniform2f(uLoc("uPtr"), (lensX / cw) * 2 - 1, -((lensY / ch) * 2 - 1));
-        gl.uniform2f(uLoc("uOff"), off.x, off.y);
-        gl.uniform2f(uLoc("uPassD"), passDelta.x, passDelta.y);
-        gl.uniform2f(uLoc("uPaperA"), paperA.x, -paperA.y);
-        gl.uniform2f(uLoc("uPaperB"), paperB.x, -paperB.y);
-        gl.uniform1f(uLoc("uZoom"), zoom);
-        gl.uniform1f(uLoc("uTime"), reducedMotion ? 0 : elapsed);
-        gl.uniform1f(uLoc("uDpr"), dpr);
-        gl.uniform1f(uLoc("uLensR"), lensR);
-        gl.uniform1f(uLoc("uLens"), 1);
-        gl.uniform1f(uLoc("uOFill"), HERO_MEDIA.orangeFill);
-        gl.uniform1f(uLoc("uMode"), modeVal);
-        gl.uniform1f(uLoc("uRough"), rough);
-        gl.uniform1f(uLoc("uScroll"), reducedMotion ? scrollRef.current * 0.4 : scrollRef.current);
-        gl.uniform1f(uLoc("uPassX"), passX);
-        gl.uniform1f(uLoc("uBurst"), burst);
-        gl.uniform1f(uLoc("uSeed"), seed);
-        gl.uniform1f(uLoc("uInkK"), inkK);
-        gl.uniform3fv(uLoc("uPaper"), colorsRef.current.paper);
-        gl.uniform3fv(uLoc("uInkA"), colorsRef.current.inkA);
-        gl.uniform3fv(uLoc("uInkB"), colorsRef.current.inkB);
-
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-        if (!readySent) {
-          readySent = true;
-          canvas.dataset.ready = "1";
-          callbacksRef.current.onReady?.();
+      if (!drawing) {
+        const { w, h } = geom;
+        const frame: RisographFrame = {
+          width: Math.max(2, Math.round(w * dpr)),
+          height: Math.max(2, Math.round(h * dpr)),
+          focus,
+          pointer: [(lensX / w) * 2 - 1, 1 - (lensY / h) * 2],
+          offset: [off.x, off.y],
+          passDelta: [passDelta.x, passDelta.y],
+          paperA: [paperA.x, -paperA.y],
+          paperB: [paperB.x, -paperB.y],
+          zoom,
+          time: reducedMotion ? 0 : elapsed,
+          dpr,
+          lensRadius: lensR,
+          orangeFill: HERO_MEDIA.orangeFill,
+          mode: modeVal,
+          roughness: rough,
+          scroll: reducedMotion ? scrollRef.current * 0.4 : scrollRef.current,
+          passX,
+          burst,
+          seed,
+          inkStrength: inkK,
+          ...colorsRef.current,
+        };
+        if (worker) {
+          drawing = true;
+          worker.postMessage({ type: "draw", frame } satisfies RisographWorkerRequest);
+        } else if (renderer) {
+          renderer.draw(frame);
+          onDrawn();
         }
       }
 
@@ -648,7 +606,7 @@ export const RisographStage = forwardRef<RisographHandle, RisographStageProps>(f
         offY: off.y,
         lensX,
         lensY,
-        lensR: lensR * Math.min(geom?.w || 1, geom?.h || 1),
+        lensR: lensR * Math.min(geom.w, geom.h),
         mode: modeVal,
         rough,
       });
@@ -660,18 +618,89 @@ export const RisographStage = forwardRef<RisographHandle, RisographStageProps>(f
         slowFrames = 0;
         updateSize();
       }
+    }
+
+    const startMainRenderer = async () => {
+      try {
+        renderer = await createRisographRenderer(canvas, img, VERT_SRC, FRAG_SRC, abort.signal);
+        if (!abort.signal.aborted) scheduleFrame();
+      } catch {
+        // Keep the server-rendered poster if WebGL cannot initialize.
+      }
     };
 
-    rafId = requestAnimationFrame(tick);
+    const startRenderer = async () => {
+      try {
+        await img.decode();
+      } catch {
+        return;
+      }
+      if (abort.signal.aborted) return;
+      updateSize();
+
+      if (typeof Worker !== "function" || !canvas.transferControlToOffscreen || typeof createImageBitmap !== "function") {
+        void startMainRenderer();
+        return;
+      }
+
+      const fallback = () => {
+        worker?.terminate();
+        worker = undefined;
+        workerReady = false;
+        drawing = false;
+        readySent = false;
+        const replacement = document.createElement("canvas");
+        replacement.className = canvas.className;
+        canvas.replaceWith(replacement);
+        canvas = replacement;
+        void startMainRenderer();
+      };
+
+      let bitmap: ImageBitmap | undefined;
+      try {
+        bitmap = await createImageBitmap(img, { imageOrientation: "flipY" });
+        if (abort.signal.aborted) {
+          bitmap.close();
+          return;
+        }
+        worker = new Worker(new URL("./risograph.worker.ts", import.meta.url), { type: "module" });
+        worker.onmessage = ({ data }: MessageEvent<RisographWorkerResponse>) => {
+          if (data === "ready") {
+            workerReady = true;
+            scheduleFrame();
+          } else if (data === "drawn") {
+            onDrawn();
+          } else {
+            fallback();
+          }
+        };
+        worker.onerror = fallback;
+        const surface = canvas.transferControlToOffscreen();
+        worker.postMessage(
+          { type: "init", canvas: surface, image: bitmap, vertex: VERT_SRC, fragment: FRAG_SRC } satisfies RisographWorkerRequest,
+          [surface, bitmap],
+        );
+      } catch {
+        bitmap?.close();
+        fallback();
+      }
+    };
+
+    document.addEventListener("visibilitychange", scheduleFrame);
+    void startRenderer();
 
     return () => {
-      disposed = true;
+      abort.abort();
       cancelAnimationFrame(rafId);
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener("visibilitychange", scheduleFrame);
       parent.removeEventListener("pointermove", onPointerMove);
+      worker?.terminate();
+      renderer?.dispose();
+      canvas.remove();
     };
-  }, []);
+  }, [posterRef]);
 
-  return <canvas ref={canvasRef} className="stage" aria-hidden="true" />;
+  return <div ref={hostRef} className="stage-host" aria-hidden="true" />;
 });

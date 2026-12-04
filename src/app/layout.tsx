@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Fraunces, Space_Mono } from "next/font/google";
-import { PORTFOLIO_BRAND } from "@/lib/presswork";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: "variable",
   display: "swap",
 });
 
@@ -22,49 +21,14 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
   style: ["italic"],
-  weight: ["400", "600", "700"],
+  weight: "variable",
   display: "swap",
   preload: false,
 });
 
-const socialImage = {
-  url: PORTFOLIO_BRAND.socialImage,
-  width: 1200,
-  height: 630,
-  alt: "Swapnoneel Mondal — Software Engineering & Creative Development portfolio",
-};
-
 export const metadata: Metadata = {
-  metadataBase: new URL(PORTFOLIO_BRAND.siteUrl),
-  alternates: { canonical: "/" },
-  title: PORTFOLIO_BRAND.title,
-  description: PORTFOLIO_BRAND.description,
-  authors: [{ name: PORTFOLIO_BRAND.name, url: PORTFOLIO_BRAND.siteUrl }],
-  keywords: [
-    PORTFOLIO_BRAND.name,
-    PORTFOLIO_BRAND.handle,
-    "Software Engineering Portfolio",
-    "Creative Developer",
-    "Frontend Engineering",
-    "IEM Kolkata",
-    "Next.js Developer",
-    "Open Source",
-    "Verselyr",
-    "Computer Vision",
-    "Interactive Web Development",
-  ],
-  openGraph: {
-    title: PORTFOLIO_BRAND.title,
-    description: PORTFOLIO_BRAND.description,
-    type: "website",
-    url: "/",
-    images: [socialImage],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: PORTFOLIO_BRAND.title,
-    description: PORTFOLIO_BRAND.description,
-    images: [socialImage],
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined,
   },
   other: {
     "vibedprojects-verification": "61dd2da6c78fb1d37ccc53c95d6d9aaf",

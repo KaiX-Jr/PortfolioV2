@@ -1,17 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { PORTFOLIO_BRAND, PORTFOLIO_COPY } from "@/lib/presswork";
 import { playNote } from "@/lib/interaction-audio";
 import { PressworkHeader } from "./PressworkHeader";
 import { PressworkHero } from "./PressworkHero";
-import { HowSection } from "./HowSection";
-import { StackSection } from "./StackSection";
 import { ShopSection } from "./ShopSection";
 import { QuoteSection } from "./QuoteSection";
 import { StudioSection } from "./StudioSection";
-import { FaqSection } from "./FaqSection";
 import { NewsletterSection } from "./NewsletterSection";
 
 function subscribePrefs(cb: () => void) {
@@ -39,7 +36,15 @@ function getSoundSnapshot(): boolean {
   }
 }
 
-export function PressworkApp() {
+export function PressworkApp({
+  approach,
+  stack,
+  faq,
+}: {
+  approach: ReactNode;
+  stack: ReactNode;
+  faq: ReactNode;
+}) {
   const [activeSection, setActiveSection] = useState("top");
   const [marqueePaused, setMarqueePaused] = useState(false);
 
@@ -93,7 +98,7 @@ export function PressworkApp() {
   }, [soundEnabled]);
 
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+    const els = document.querySelectorAll<HTMLElement>('[data-reveal=""]');
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       els.forEach((el) => el.setAttribute("data-reveal", "in"));
       return;
@@ -174,6 +179,7 @@ export function PressworkApp() {
         href="#projects"
         onClick={(e) => {
           e.preventDefault();
+          document.getElementById("projects")?.focus({ preventScroll: true });
           scrollToAnchor("#projects");
         }}
       >
@@ -208,15 +214,15 @@ export function PressworkApp() {
 
         <ShopSection onPlayClick={playClick} />
 
-        <HowSection />
+        {approach}
 
-        <StackSection />
+        {stack}
 
         <StudioSection onPlayClick={playClick} />
 
         <QuoteSection onPlayClick={playClick} />
 
-        <FaqSection />
+        {faq}
 
         <NewsletterSection onPlayClick={playClick} />
       </main>

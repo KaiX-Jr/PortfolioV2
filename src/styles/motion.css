@@ -155,6 +155,13 @@
   transform: translateY(0);
 }
 
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .form-ok {
   animation: heroRise 0.45s var(--ease-out) both;
 }

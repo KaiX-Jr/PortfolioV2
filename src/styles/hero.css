@@ -6,12 +6,25 @@
   justify-content: center;
   padding: calc(var(--nav-h) + 26px) 0 30px;
   background-color: var(--bg);
-  background-repeat: no-repeat;
-  background-position: var(--pl, 0) var(--pt, 0);
-  background-size: var(--pw, auto) var(--ph, auto);
-  background-image: var(--poster, none);
   overflow: clip;
   isolation: isolate;
+}
+
+.hero-poster {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: -2;
+  width: var(--pw, 100%);
+  max-width: none;
+  height: var(--ph, 100%);
+  object-fit: cover;
+  object-position: right center;
+  transform: var(--poster-transform, none);
+  pointer-events: none;
+}
+
+.stage-host {
+  display: contents;
 }
 
 .hero canvas.stage {

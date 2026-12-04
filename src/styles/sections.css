@@ -1382,6 +1382,16 @@ textarea:focus {
   cursor: pointer;
 }
 
+.project-shot-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.project-shot-trigger:focus-visible {
+  outline-offset: -5px;
+}
+
 .art.project-shot img {
   position: absolute;
   inset: 0;
@@ -1479,7 +1489,7 @@ textarea:focus {
 
 .stack-idx {
   font: 700 0.78rem var(--font-mono);
-  color: var(--orange);
+  color: color-mix(in srgb, var(--orange) 69%, var(--fg));
   margin-right: 10px;
 }
 
@@ -1914,4 +1924,3 @@ textarea:focus {
     grid-template-columns: 1fr;
   }
 }
-
